@@ -32,6 +32,7 @@ def create_app():
     from .centros import centros_bp
     from .auditoria import auditoria_bp
     from .prestamos import prestamos_bp
+    from .reportes import reportes_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
@@ -40,6 +41,7 @@ def create_app():
     app.register_blueprint(centros_bp, url_prefix="/centros")
     app.register_blueprint(auditoria_bp, url_prefix="/auditoria")
     app.register_blueprint(prestamos_bp, url_prefix="/prestamos")
+    app.register_blueprint(reportes_bp, url_prefix="/reportes")
 
     with app.app_context():
         db.create_all()

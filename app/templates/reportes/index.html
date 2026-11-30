@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<div class="mb-3"><h2>Reportes</h2><small class="text-muted">Descargue la información en formato CSV, compatible con Microsoft Excel.</small></div>
+<div class="row g-3">{% for clave, nombre in tipos.items() %}<div class="col-md-4"><div class="card h-100"><div class="card-body d-flex flex-column"><h4>{{ nombre }}</h4><a class="btn btn-outline-primary mt-auto" href="{{ url_for('reportes.csv_export', tipo=clave) }}">Descargar CSV</a></div></div></div>{% endfor %}</div>
+{% endblock %}

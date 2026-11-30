@@ -61,11 +61,13 @@ class Persona(db.Model):
 
 class CarpetaFisica(db.Model):
     __tablename__ = "carpeta_fisica"
+    __table_args__ = (db.Index("uq_consecutivo_activo", "consecutivo_carpeta", unique=True,
+                               sqlite_where=db.text("estado = 'activo' AND archivada = 0")),)
     id = db.Column(db.Integer, primary_key=True)
     identificador_unico = db.Column(db.String(60), unique=True, nullable=False, index=True)
     persona_id = db.Column(db.Integer, db.ForeignKey("persona.id"), nullable=False, index=True)
     unidad_conservacion_id = db.Column(db.Integer, db.ForeignKey("unidad_conservacion.id"), nullable=False)
-    consecutivo_carpeta = db.Column(db.Integer, unique=True, nullable=False, index=True)
+    consecutivo_carpeta = db.Column(db.Integer, nullable=False, index=True)
     fecha_ingreso = db.Column(db.Date, nullable=False)
     fecha_ingreso_origen = db.Column(db.String(20))
     fecha_inicio_contrato = db.Column(db.Date)

@@ -29,7 +29,7 @@ def listar():
 @login_required
 def ver(id):
     persona=Persona.query.get_or_404(id)
-    return render_template("historias/detalle.html", persona=persona, centros=CentroTrabajo.query.filter_by(activo=True).all(), unidades=UnidadConservacion.query.filter_by(activo=True).all())
+    return render_template("historias/detalle.html", persona=persona, centros=CentroTrabajo.query.filter_by(activo=True).all(), unidades=UnidadConservacion.query.filter_by(activo=True).all(), siguiente=_siguiente_consecutivo(), puede_eliminar=_puede_eliminar_persona(persona))
 
 @historias_bp.route("/nueva", methods=["GET","POST"])
 @login_required
@@ -62,27 +62,72 @@ def editar(id):
             flash("Persona actualizada.","success"); return redirect(url_for("historias.ver",id=p.id))
     return render_template("historias/persona_form.html", tipos=tipos, persona=p)
 
+def _siguiente_consecutivo():
+    libre = ConsecutivoCarpeta.query.filter_by(disponible=True).order_by(ConsecutivoCarpeta.numero).first()
+    if libre:
+        return libre.numero
+    return (db.session.query(func.max(ConsecutivoCarpeta.numero)).scalar() or 0) + 1
+
+def _identificador(codigo, persona_id, consecutivo):
+    base=f"{codigo}-{persona_id}-{consecutivo}"; ident=base; k=1
+    while CarpetaFisica.query.filter_by(identificador_unico=ident).first():
+        k+=1; ident=f"{base}-{k}"
+    return ident
+
+def _reservar_consecutivo(numero, carpeta):
+    cupo = ConsecutivoCarpeta.query.filter_by(numero=numero).first()
+    if cupo is None:
+        db.session.add(ConsecutivoCarpeta(numero=numero, disponible=False, carpeta_id=carpeta.id))
+    else:
+        cupo.disponible = False; cupo.carpeta_id = carpeta.id
+
+def _liberar_consecutivo(carpeta):
+    cupo = ConsecutivoCarpeta.query.filter_by(carpeta_id=carpeta.id).first()
+    if cupo:
+        cupo.disponible = True; cupo.carpeta_id = None
+
+def _puede_eliminar_persona(persona):
+    return all(not (c.estado=="activo" and not c.archivada) and not c.prestamo_activo for c in persona.carpetas)
+
+@historias_bp.route("/<int:id>/eliminar", methods=["POST"])
+@login_required
+@roles_required("admin","auditor")
+def eliminar_persona(id):
+    p=Persona.query.get_or_404(id)
+    if not _puede_eliminar_persona(p):
+        flash("Solo puede eliminar una persona cuyas carpetas estén retiradas o archivadas y sin préstamos activos.","danger")
+        return redirect(url_for("historias.ver",id=p.id))
+    for c in p.carpetas:
+        _liberar_consecutivo(c)
+    detalle=f"{p.numero_documento} - {p.nombre_completo}"
+    db.session.delete(p); db.session.commit()
+    registrar_auditoria("ELIMINAR","PERSONAS",detalle)
+    flash("Persona eliminada. Sus consecutivos quedaron disponibles.","success")
+    return redirect(url_for("historias.listar"))
+
 @historias_bp.route("/<int:persona_id>/carpetas/nueva", methods=["GET","POST"])
 @login_required
 def nueva_carpeta(persona_id):
     persona=Persona.query.get_or_404(persona_id); unidades=UnidadConservacion.query.filter_by(activo=True).all(); centros=CentroTrabajo.query.filter_by(activo=True).all()
+    siguiente=_siguiente_consecutivo()
     if request.method=="POST":
-        try: consecutivo=int(request.form.get("consecutivo_carpeta","0"))
-        except: consecutivo=0
+        consecutivo=request.form.get("consecutivo_carpeta",type=int) or 0
         fecha=_parse_date(request.form.get("fecha_ingreso","")); centro_id=request.form.get("centro_id",type=int); unidad_id=request.form.get("unidad_conservacion_id",type=int)
-        if consecutivo<1 or not fecha or not centro_id or not unidad_id:
-            flash("Complete consecutivo, fecha, centro y unidad de conservación.","danger")
+        if not fecha or not centro_id or not unidad_id:
+            flash("Complete fecha, centro y unidad de conservación.","danger")
         elif fecha > date.today(): flash("La fecha de ingreso no puede ser futura.","danger")
-        elif CarpetaFisica.query.filter_by(consecutivo_carpeta=consecutivo).first(): flash("Ese consecutivo ya está asignado.","danger")
+        elif consecutivo != siguiente:
+            flash(f"El consecutivo cambió. El número propuesto es {siguiente}; revise el formulario.","danger")
+            return redirect(url_for("historias.nueva_carpeta",persona_id=persona.id))
         else:
             centro=db.session.get(CentroTrabajo,centro_id)
-            c=CarpetaFisica(identificador_unico=f"{centro.codigo}-{persona.id}-{consecutivo}", persona_id=persona.id,
+            c=CarpetaFisica(identificador_unico=_identificador(centro.codigo, persona.id, consecutivo), persona_id=persona.id,
                 unidad_conservacion_id=unidad_id, consecutivo_carpeta=consecutivo, fecha_ingreso=fecha,
                 estado=request.form.get("estado","activo"), centro_id=centro_id, empresa="MHC", creada_por_id=current_user.id)
-            db.session.add(c); db.session.flush(); db.session.add(ConsecutivoCarpeta(numero=consecutivo,disponible=False,carpeta_id=c.id)); db.session.commit()
+            db.session.add(c); db.session.flush(); _reservar_consecutivo(consecutivo, c); db.session.commit()
             registrar_auditoria("CREAR","CARPETAS",f"Persona {persona.numero_documento}; carpeta {consecutivo}")
             flash("Carpeta física creada.","success"); return redirect(url_for("historias.ver",id=persona.id))
-    return render_template("historias/carpeta_form.html", persona=persona, carpeta=None, unidades=unidades, centros=centros)
+    return render_template("historias/carpeta_form.html", persona=persona, carpeta=None, unidades=unidades, centros=centros, siguiente=siguiente)
 
 @historias_bp.route("/carpetas/<int:id>/editar", methods=["GET","POST"])
 @login_required
@@ -91,13 +136,20 @@ def editar_carpeta(id):
     if request.method=="POST":
         fecha=_parse_date(request.form.get("fecha_ingreso",""));
         centro_id=request.form.get("centro_id",type=int); unidad_id=request.form.get("unidad_conservacion_id",type=int)
+        estado_nuevo=request.form.get("estado","activo")
         if not fecha or fecha>date.today(): flash("Fecha de ingreso inválida o futura.","danger")
         elif not centro_id or not unidad_id: flash("Seleccione centro y unidad de conservación.","danger")
+        elif estado_nuevo=="activo" and c.estado!="activo" and not c.archivada and (lambda cupo: cupo is not None and not cupo.disponible)(ConsecutivoCarpeta.query.filter_by(numero=c.consecutivo_carpeta).first()):
+            flash(f"No puede reactivar la carpeta: el consecutivo {c.consecutivo_carpeta} ya fue asignado a otra historia.","danger")
         else:
-            c.fecha_ingreso=fecha; c.centro_id=centro_id; c.unidad_conservacion_id=unidad_id; c.estado=request.form.get("estado","activo")
+            if estado_nuevo=="activo" and c.estado!="activo" and not c.archivada:
+                _reservar_consecutivo(c.consecutivo_carpeta, c)
+            if estado_nuevo!="activo" and c.estado=="activo":
+                _liberar_consecutivo(c)
+            c.fecha_ingreso=fecha; c.centro_id=centro_id; c.unidad_conservacion_id=unidad_id; c.estado=estado_nuevo
             db.session.commit(); registrar_auditoria("EDITAR","CARPETAS",f"Carpeta {c.consecutivo_carpeta}")
             flash("Carpeta actualizada.","success"); return redirect(url_for("historias.ver",id=c.persona_id))
-    return render_template("historias/carpeta_form.html", persona=c.persona, carpeta=c, unidades=unidades, centros=centros)
+    return render_template("historias/carpeta_form.html", persona=c.persona, carpeta=c, unidades=unidades, centros=centros, siguiente=c.consecutivo_carpeta)
 
 @historias_bp.route("/carpetas/<int:id>/archivar", methods=["POST"])
 @login_required
@@ -128,4 +180,4 @@ def consecutivos():
     if estado=="disponibles": q=q.filter_by(disponible=True)
     elif estado=="asignados": q=q.filter_by(disponible=False)
     datos=q.order_by(ConsecutivoCarpeta.numero).paginate(page=page,per_page=25,error_out=False)
-    return render_template("historias/consecutivos.html",datos=datos,estado=estado,siguiente=(db.session.query(func.max(ConsecutivoCarpeta.numero)).scalar() or 0)+1)
+    return render_template("historias/consecutivos.html",datos=datos,estado=estado,siguiente=_siguiente_consecutivo())

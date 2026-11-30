@@ -18,7 +18,7 @@
     rel="icon"
     type="image/png"
     sizes="32x32"
-    href="{{ url_for('static', filename='img/favicon_nuevo.png') }}?v=10"
+    href="{{ url_for('static', filename='img/favicon_nuevo.png') }}?v=11"
     >
     <link
         rel="stylesheet"
@@ -62,6 +62,10 @@
                 </a>
 
                 {% if current_user.rol in ['admin', 'auditor'] %}
+
+                <a class="nav-link {{ 'active' if request.blueprint == 'reportes' }}" href="{{ url_for('reportes.index') }}">
+                    <i class="fas fa-file-csv"></i> Reportes
+                </a>
 
                 <div class="sidebar-group">Administración</div>
 
