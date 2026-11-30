@@ -516,5 +516,5 @@ body.modal-open { overflow: hidden; }
 .modal-dialog.modal-lg { max-width: 800px; }
 
 /* Espaciado de acciones dentro de tablas */
-.table .btn + .btn, .table .btn + form, .table form + .btn, .table form + form, .table .btn + a, .table a + .btn { margin-left: 0.35rem; }
+.table .btn + .btn, .table .btn + form, .table form + .btn, .table form + form, .table .btn + a, .table a + .btn { margin-left: 0.75rem; }
 .table form.d-inline { display: inline-block; }
