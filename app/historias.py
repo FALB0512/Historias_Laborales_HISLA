@@ -137,9 +137,11 @@ def editar_carpeta(id):
     if request.method=="POST":
         fecha=_parse_date(request.form.get("fecha_ingreso",""));
         centro_id=request.form.get("centro_id",type=int); unidad_id=request.form.get("unidad_conservacion_id",type=int)
-        estado_nuevo=request.form.get("estado","activo")
+        estado_nuevo=request.form.get("estado","activo"); fecha_ret=_parse_date(request.form.get("fecha_retiro",""))
         if not fecha or fecha>date.today(): flash("Fecha de ingreso inválida o futura.","danger")
         elif not centro_id or not unidad_id: flash("Seleccione centro y unidad de conservación.","danger")
+        elif estado_nuevo=="retirado" and not fecha_ret: flash("Indique la fecha de retiro.","danger")
+        elif estado_nuevo=="retirado" and (fecha_ret>date.today() or fecha_ret<fecha): flash("La fecha de retiro no puede ser futura ni anterior a la fecha de ingreso.","danger")
         elif estado_nuevo=="activo" and c.estado!="activo" and not c.archivada and (lambda cupo: cupo is not None and not cupo.disponible)(ConsecutivoCarpeta.query.filter_by(numero=c.consecutivo_carpeta).first()):
             flash(f"No puede reactivar la carpeta: el consecutivo {c.consecutivo_carpeta} ya fue asignado a otra historia.","danger")
         else:
@@ -147,7 +149,7 @@ def editar_carpeta(id):
                 _reservar_consecutivo(c.consecutivo_carpeta, c)
             if estado_nuevo!="activo" and c.estado=="activo":
                 _liberar_consecutivo(c)
-            c.fecha_ingreso=fecha; c.centro_id=centro_id; c.unidad_conservacion_id=unidad_id; c.estado=estado_nuevo
+            c.fecha_ingreso=fecha; c.centro_id=centro_id; c.unidad_conservacion_id=unidad_id; c.estado=estado_nuevo; c.fecha_retiro=fecha_ret if estado_nuevo=='retirado' else None
             db.session.commit(); registrar_auditoria("EDITAR","CARPETAS",f"Carpeta {c.consecutivo_carpeta}")
             flash("Carpeta actualizada.","success"); return redirect(url_for("historias.ver",id=c.persona_id))
     return render_template("historias/carpeta_form.html", persona=c.persona, carpeta=c, unidades=unidades, centros=centros, siguiente=c.consecutivo_carpeta)
