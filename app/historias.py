@@ -164,6 +164,25 @@ def archivar(id):
         db.session.commit(); registrar_auditoria("ARCHIVAR","CARPETAS",f"Carpeta {c.consecutivo_carpeta}"); flash("Carpeta archivada.","success")
     return redirect(url_for("historias.ver",id=c.persona_id))
 
+@historias_bp.route("/carpetas/<int:id>/eliminar-archivada", methods=["POST"])
+@login_required
+@roles_required("admin","auditor")
+def eliminar_archivada(id):
+    c=CarpetaFisica.query.get_or_404(id)
+    if not c.archivada:
+        flash("Solo puede eliminar carpetas archivadas.","danger"); return redirect(url_for("historias.archivadas"))
+    if c.prestamo_activo:
+        flash("No puede eliminar una carpeta prestada.","danger"); return redirect(url_for("historias.archivadas"))
+    persona=c.persona; detalle=f"Carpeta {c.consecutivo_carpeta} - {persona.numero_documento}"
+    _liberar_consecutivo(c)
+    db.session.delete(c); db.session.flush()
+    if CarpetaFisica.query.filter_by(persona_id=persona.id).count()==0:
+        db.session.delete(persona)
+    db.session.commit()
+    registrar_auditoria("ELIMINAR","CARPETAS",detalle)
+    flash("Carpeta eliminada. Su consecutivo quedó disponible.","success")
+    return redirect(url_for("historias.archivadas"))
+
 @historias_bp.route("/archivadas")
 @login_required
 @roles_required("admin","auditor")

@@ -1,1 +1,20 @@
-{% extends 'base.html' %}{% block content %}<h2>Carpetas archivadas</h2><div class="card"><div class="card-body"><table class="table table-hover align-middle"><thead><tr><th>Archivo</th><th>Carpeta</th><th>Persona</th><th>Documento</th><th>Centro</th></tr></thead><tbody>{% for c in carpetas.items %}<tr><td>{{c.consecutivo_archivo}}</td><td>{{c.consecutivo_carpeta}}</td><td><a href="{{url_for('historias.ver',id=c.persona.id)}}">{{c.persona.nombre_completo}}</a></td><td>{{c.persona.numero_documento}}</td><td>{{c.centro.nombre}}</td></tr>{% else %}<tr><td colspan="5" class="text-center">Sin carpetas archivadas.</td></tr>{% endfor %}</tbody></table>{% with pagination=carpetas %}{% include '_pagination.html' %}{% endwith %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+{% from '_modal.html' import modal %}{% block content %}<h2>Carpetas archivadas</h2><div class="card"><div class="card-body"><table class="table table-hover align-middle"><thead><tr><th>Archivo</th><th>Carpeta</th><th>Persona</th><th>Documento</th><th>Centro</th><th class="text-center">Acciones</th></tr></thead><tbody>{% for c in carpetas.items %}<tr><td>{{c.consecutivo_archivo}}</td><td>{{c.consecutivo_carpeta}}</td><td><a href="{{url_for('historias.ver',id=c.persona.id)}}">{{c.persona.nombre_completo}}</a></td><td>{{c.persona.numero_documento}}</td><td>{{c.centro.nombre}}</td><td class="text-center">{% if current_user.rol in ['admin','auditor'] %}<button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalEliminarArchivada" data-action="{{ url_for('historias.eliminar_archivada', id=c.id) }}" data-texto="Carpeta {{c.consecutivo_carpeta}} · {{c.persona.nombre_completo}}">Eliminar</button>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="text-center">Sin carpetas archivadas.</td></tr>{% endfor %}</tbody></table>{% with pagination=carpetas %}{% include '_pagination.html' %}{% endwith %}</div></div>{% call modal('modalEliminarArchivada', 'Eliminar carpeta archivada') %}
+<form method="post" id="formEliminarArchivada">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="modal-body">
+<p class="mb-2">¿Confirma que desea eliminar definitivamente esta carpeta archivada?</p>
+<p class="fw-semibold mb-2" id="eliminarArchivadaTexto"></p>
+<div class="alert alert-danger mb-0">Se elimina de todo el sistema. Esta acción no se puede deshacer.</div>
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger">Eliminar definitivamente</button></div>
+</form>
+{% endcall %}
+<script>
+document.getElementById('modalEliminarArchivada').addEventListener('show.bs.modal', function (e) {
+    const b = e.relatedTarget;
+    document.getElementById('formEliminarArchivada').action = b.dataset.action;
+    document.getElementById('eliminarArchivadaTexto').textContent = b.dataset.texto;
+});
+</script>
+{% endblock %}
