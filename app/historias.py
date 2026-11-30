@@ -22,6 +22,7 @@ def listar():
     if q:
         consulta=consulta.filter(or_(Persona.numero_documento.ilike(f"%{q}%"), Persona.nombre_completo.ilike(f"%{q}%")))
         registrar_auditoria("BUSQUEDA","HISTORIAS",f"Persona: {q[:100]}")
+    if request.args.get('filtro')=='multiples': consulta=consulta.join(CarpetaFisica).group_by(Persona.id).having(func.count(CarpetaFisica.id)>1)
     personas=consulta.order_by(Persona.nombre_completo).paginate(page=page,per_page=25,error_out=False)
     return render_template("historias/lista.html", personas=personas, tipos=TipoDocumento.query.filter_by(activo=True).all())
 

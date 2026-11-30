@@ -640,6 +640,49 @@
     </script>
 
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("form[data-dinamica]").forEach(function (formulario) {
+                let temporizador;
+                formulario.querySelectorAll("input").forEach(function (campo) {
+                    campo.addEventListener("input", function () {
+                        clearTimeout(temporizador);
+                        temporizador = setTimeout(function () {
+                            guardarFoco(campo);
+                            formulario.requestSubmit();
+                        }, 400);
+                    });
+                });
+                formulario.querySelectorAll("select").forEach(function (campo) {
+                    campo.addEventListener("change", function () {
+                        guardarFoco(campo);
+                        formulario.requestSubmit();
+                    });
+                });
+            });
+            restaurarFoco();
+        });
+
+        function guardarFoco(campo) {
+            try {
+                sessionStorage.setItem("hisla_foco", JSON.stringify({ nombre: campo.name, pos: campo.selectionStart }));
+            } catch (e) {}
+        }
+
+        function restaurarFoco() {
+            try {
+                const datos = JSON.parse(sessionStorage.getItem("hisla_foco") || "null");
+                sessionStorage.removeItem("hisla_foco");
+                if (!datos) return;
+                const campo = document.querySelector("form[data-dinamica] input[name='" + datos.nombre + "']");
+                if (!campo) return;
+                campo.focus();
+                const pos = datos.pos === null || datos.pos === undefined ? campo.value.length : datos.pos;
+                campo.setSelectionRange(pos, pos);
+            } catch (e) {}
+        }
+    </script>
+
     {% block scripts %}
     {% endblock %}
 
