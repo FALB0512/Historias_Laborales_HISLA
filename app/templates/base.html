@@ -1,3 +1,4 @@
+{% from '_iconos.html' import icono %}
 <!doctype html>
 <html lang="es">
 
@@ -36,49 +37,44 @@
 
         <aside class="sidebar" id="sidebar">
 
-            <a class="sidebar-brand" href="{{ url_for('main.dashboard') }}">
-                HISLA
-                <small>Historias laborales</small>
-            </a>
-
             <nav class="sidebar-nav">
 
                 <a class="nav-link {{ 'active' if request.endpoint == 'main.dashboard' }}" href="{{ url_for('main.dashboard') }}">
-                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                    {{ icono('dashboard') }} Dashboard
                 </a>
 
                 <div class="sidebar-group">Gestión</div>
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'historias' and request.endpoint != 'historias.consecutivos' and request.endpoint != 'historias.archivadas' }}" href="{{ url_for('historias.listar') }}">
-                    <i class="fas fa-folder-open"></i> Historias
+                    {{ icono('historias') }} Historias
                 </a>
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'prestamos' }}" href="{{ url_for('prestamos.listar') }}">
-                    <i class="fas fa-hand-holding"></i> Préstamos
+                    {{ icono('prestamos') }} Préstamos
                 </a>
 
                 <a class="nav-link {{ 'active' if request.endpoint == 'historias.consecutivos' }}" href="{{ url_for('historias.consecutivos') }}">
-                    <i class="fas fa-list-ol"></i> Consecutivos
+                    {{ icono('consecutivos') }} Consecutivos
                 </a>
 
                 {% if current_user.rol in ['admin', 'auditor'] %}
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'reportes' }}" href="{{ url_for('reportes.index') }}">
-                    <i class="fas fa-file-csv"></i> Reportes
+                    {{ icono('reportes') }} Reportes
                 </a>
 
                 <div class="sidebar-group">Administración</div>
 
                 <a class="nav-link {{ 'active' if request.endpoint == 'historias.archivadas' }}" href="{{ url_for('historias.archivadas') }}">
-                    <i class="fas fa-archive"></i> Archivo
+                    {{ icono('archivo') }} Archivo
                 </a>
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'centros' }}" href="{{ url_for('centros.listar') }}">
-                    <i class="fas fa-building"></i> Centros
+                    {{ icono('centros') }} Centros
                 </a>
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'usuarios' }}" href="{{ url_for('usuarios.listar') }}">
-                    <i class="fas fa-users"></i> Usuarios
+                    {{ icono('usuarios') }} Usuarios
                 </a>
 
                 {% endif %}
@@ -88,25 +84,12 @@
                 <div class="sidebar-group">Control</div>
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'auditoria' }}" href="{{ url_for('auditoria.listar') }}">
-                    <i class="fas fa-shield-alt"></i> Auditoría
+                    {{ icono('auditoria') }} Auditoría
                 </a>
 
                 {% endif %}
 
             </nav>
-
-            <div class="sidebar-footer">
-
-                <div class="user-chip">
-                    <strong>{{ current_user.nombre }}</strong>
-                    <small>{{ current_user.rol|upper }}</small>
-                </div>
-
-                <a class="btn btn-sm btn-light" href="{{ url_for('auth.logout') }}">
-                    <i class="fas fa-sign-out-alt"></i> Salir
-                </a>
-
-            </div>
 
         </aside>
 
@@ -118,16 +101,25 @@
 
             <header class="topbar">
 
-                <button
-                    class="btn btn-light btn-sm"
-                    type="button"
-                    aria-label="Mostrar menú"
-                    onclick="document.body.classList.toggle('sidebar-open')"
-                >
-                    <i class="fas fa-bars"></i>
+                <button class="btn btn-light btn-sm topbar-toggle" type="button" aria-label="Mostrar menú" onclick="document.body.classList.toggle('sidebar-open')">
+                    {{ icono('menu') }}
                 </button>
 
-                <strong class="ms-2">HISLA</strong>
+                <div class="topbar-marca">
+                        <img src="{{ url_for('static', filename='img/logo_hisla.png') }}" alt="Logo HISLA" class="topbar-logo">
+                        <span>HISLA</span>
+                    </div>
+
+                <div class="topbar-derecha">
+                    <div class="user-chip">
+                        <strong>{{ current_user.nombre }}</strong>
+                        <small>{{ current_user.rol|upper }}</small>
+                    </div>
+
+                    <a class="btn btn-sm btn-light" href="{{ url_for('auth.logout') }}">
+                        {{ icono('salir') }} Salir
+                    </a>
+                </div>
 
             </header>
 
