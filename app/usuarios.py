@@ -11,7 +11,7 @@ def proteger_auditor(u):
 
 @usuarios_bp.route('/')
 @login_required
-@roles_required('admin','auditor')
+@roles_required('auditor')
 def listar():
     page=request.args.get('page',1,type=int)
     usuarios=Usuario.query.order_by(Usuario.nombre).paginate(page=page,per_page=10,error_out=False)
@@ -20,7 +20,7 @@ def listar():
 
 @usuarios_bp.route("/nuevo", methods=["GET", "POST"])
 @login_required
-@roles_required("admin", "auditor")
+@roles_required('auditor')
 def nuevo():
     roles = (
         ["admin", "asistente"]
@@ -113,7 +113,7 @@ def nuevo():
 
 @usuarios_bp.route('/<int:id>/editar',methods=['GET','POST'])
 @login_required
-@roles_required('admin','auditor')
+@roles_required('auditor')
 def editar(id):
     u=Usuario.query.get_or_404(id); proteger_auditor(u)
     roles=['admin','asistente'] if current_user.rol=='admin' else ['admin','asistente','auditor']
@@ -125,7 +125,7 @@ def editar(id):
 
 @usuarios_bp.route('/<int:id>/toggle',methods=['POST'])
 @login_required
-@roles_required('admin','auditor')
+@roles_required('auditor')
 def toggle(id):
     u=Usuario.query.get_or_404(id); proteger_auditor(u)
     if u.id==current_user.id: flash('No puede desactivar su propio usuario.','danger')
@@ -134,7 +134,7 @@ def toggle(id):
 
 @usuarios_bp.route('/<int:id>/eliminar',methods=['POST'])
 @login_required
-@roles_required('admin','auditor')
+@roles_required('auditor')
 def eliminar(id):
     u=Usuario.query.get_or_404(id); proteger_auditor(u)
     if u.id==current_user.id: abort(400)

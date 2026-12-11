@@ -46,7 +46,7 @@ def devolver(id):
 
 @prestamos_bp.route("/<int:id>/eliminar",methods=["POST"])
 @login_required
-@roles_required("admin","auditor")
+@roles_required("auditor")
 def eliminar(id):
     p=Prestamo.query.get_or_404(id)
     if p.estado=="prestado": flash("Primero debe registrar la devolución.","danger")

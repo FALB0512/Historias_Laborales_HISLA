@@ -72,10 +72,12 @@
                 <a class="nav-link {{ 'active' if request.blueprint == 'centros' }}" href="{{ url_for('centros.listar') }}">
                     {{ icono('centros') }} Centros
                 </a>
+                {% if current_user.rol == 'auditor' %}
 
                 <a class="nav-link {{ 'active' if request.blueprint == 'usuarios' }}" href="{{ url_for('usuarios.listar') }}">
                     {{ icono('usuarios') }} Usuarios
                 </a>
+                {% endif %}
 
                 {% endif %}
 
