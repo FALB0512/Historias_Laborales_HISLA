@@ -1,8 +1,44 @@
-{% extends 'base.html' %}{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4"><div><h2 class="mb-1">HISLA · Control de historias laborales</h2><small class="text-muted">Modelo Persona → Carpetas físicas</small></div><a class="btn btn-primary" href="{{ url_for('historias.listar') }}">Ver historias</a></div>
-<div class="row g-3 mb-4">
-{% for label,value,cls in [('Personas',total_personas,'primary'),('Carpetas físicas',total_carpetas,'dark'),('Personas con 2+ carpetas',personas_multiples,'info'),('Carpetas activas',activos,'success'),('Préstamos activos',prestamos_activos,'warning'),('Préstamos vencidos',prestamos_vencidos,'danger')] %}
-<div class="col-md-4 col-xl-2"><div class="card h-100"><div class="card-body"><small class="text-muted">{{label}}</small><div class="display-6 fw-bold text-{{cls}}">{{value}}</div></div></div></div>{% endfor %}</div>
-<div class="row g-4"><div class="col-lg-7"><div class="card"><div class="card-header fw-semibold">Carpetas por centro</div><div class="card-body"><table class="table align-middle mb-0"><thead><tr><th>Centro</th><th class="text-end">Carpetas</th></tr></thead><tbody>{% for nombre,cantidad in por_centro %}<tr><td>{{nombre}}</td><td class="text-end"><strong>{{cantidad}}</strong></td></tr>{% endfor %}</tbody></table></div></div></div>
-<div class="col-lg-5"><div class="card"><div class="card-header fw-semibold">Últimos préstamos</div><div class="card-body">{% for p in ultimos_prestamos %}<div class="border-bottom py-2"><strong>Carpeta {{p.carpeta.consecutivo_carpeta}}</strong> · {{p.carpeta.persona.nombre_completo}}<br><small class="text-muted">{{p.solicitante}} · {{p.estado}}</small></div>{% else %}<span class="text-muted">Sin préstamos registrados.</span>{% endfor %}</div></div>{% if current_user.rol == 'auditor' %}<div class="card mt-4"><div class="card-header fw-semibold">Usuarios activos</div><div class="card-body"><div class="d-flex flex-wrap gap-4 align-items-end"><div><small class="text-muted">Total</small><div class="fs-3 text-dark">{{ total_usuarios }}</div></div>{% for rol, cantidad in roles_usuarios %}<div class="resumen-rol"><small class="text-muted">{{ rol|upper }}</small><div class="fs-4 text-dark">{{ cantidad }}</div></div>{% endfor %}</div></div></div>{% endif %}</div></div>
+{% extends 'base.html' %}
+{% from '_iconos.html' import icono %}
+{% block content %}
+<div class="mb-3"><h2>HISLA · Control de historias laborales</h2><small class="text-muted">Modelo Persona → Carpetas físicas</small></div>
+
+<div class="kpi-grid">
+{% set kpis = [('Personas', total_personas, 'personas', 'primary'), ('Carpetas físicas', total_carpetas, 'carpetas', 'dark'), ('Personas con 2+ carpetas', personas_multiples, 'capas', 'info'), ('Carpetas activas', activos, 'activas', 'success'), ('Préstamos activos', prestamos_activos, 'prestamos', 'warning'), ('Préstamos vencidos', prestamos_vencidos, 'vencidos', 'danger')] %}
+{% for etiqueta, valor, nombre_icono, color in kpis %}
+<div class="kpi kpi-{{ color }}"><div class="kpi-icono">{{ icono(nombre_icono) }}</div><div><small class="text-muted">{{ etiqueta }}</small><div class="kpi-valor">{{ valor }}</div></div><span class="kpi-barra"></span></div>
+{% endfor %}
+</div>
+
+<div class="dash-grid">
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center"><span class="d-inline-flex align-items-center gap-2">{{ icono('barras') }} Distribución de carpetas por centro</span><span class="badge-total">Total: {{ total_carpetas }}</span></div>
+<div class="card-body">
+{% for nombre, cantidad in por_centro %}
+<div class="barra-fila"><span class="barra-nombre">{{ nombre }}</span><div class="barra-pista"><div class="barra-valor" style="width: {{ (cantidad / maximo_centro * 100) | round(1) }}%"></div></div><strong class="barra-cifra">{{ cantidad }}</strong></div>
+{% else %}<span class="text-muted">Sin carpetas registradas.</span>{% endfor %}
+<div class="table-responsive mt-3"><table class="table"><thead><tr><th>Centro de trabajo</th><th class="text-end">Carpetas</th></tr></thead><tbody>
+{% for nombre, cantidad in por_centro %}<tr><td>{{ nombre }}</td><td class="text-end"><strong>{{ cantidad }}</strong></td></tr>{% endfor %}
+</tbody><tfoot><tr><th>Total</th><th class="text-end">{{ total_carpetas }}</th></tr></tfoot></table></div>
+</div></div>
+
+<div class="dash-der">
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center"><span class="d-inline-flex align-items-center gap-2">{{ icono('vencidos') }} Últimos préstamos</span><a class="btn btn-sm btn-primary" href="{{ url_for('historias.listar') }}">Ver historias</a></div>
+<div class="card-body">
+{% for p in ultimos_prestamos %}
+<div class="border-bottom py-2"><strong>Carpeta {{ p.carpeta.consecutivo_carpeta }}</strong> · {{ p.carpeta.persona.nombre_completo }}<br><small class="text-muted">{{ p.solicitante }} · {{ p.estado }}</small></div>
+{% else %}<div class="text-center text-muted py-4">{{ icono('carpeta_abierta') }}<div class="mt-2">Sin préstamos registrados.</div></div>{% endfor %}
+</div></div>
+
+{% if current_user.rol == 'auditor' %}
+<div class="card">
+<div class="card-header d-flex justify-content-between align-items-center"><span class="d-inline-flex align-items-center gap-2">{{ icono('usuarios') }} Usuarios activos</span></div>
+<div class="card-body"><div class="usuarios-tiles">
+<div class="usuario-tile total">{{ icono('usuarios') }}<small>Total</small><div class="fs-3">{{ total_usuarios }}</div></div>
+{% for rol, cantidad in roles_usuarios %}<div class="usuario-tile">{{ icono('persona') }}<small>{{ rol|upper }}</small><div class="fs-3">{{ cantidad }}</div></div>{% endfor %}
+</div></div></div>
+{% endif %}
+</div>
+</div>
 {% endblock %}

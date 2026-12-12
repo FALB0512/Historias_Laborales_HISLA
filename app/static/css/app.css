@@ -545,3 +545,33 @@ body.modal-open { overflow: hidden; }
 .fs-3 { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
 .fs-4 { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
 .resumen-rol { min-width: 110px; }
+
+/* ---------- Dashboard ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+@media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { position: relative; overflow: hidden; display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+.kpi-icono { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+.kpi-icono .icono { width: 20px; height: 20px; }
+.kpi-valor { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.kpi-barra { position: absolute; left: 16px; bottom: 0; width: 48px; height: 4px; border-radius: 4px; }
+.kpi-primary .kpi-icono { background: #f8e7e6; color: var(--primary); } .kpi-primary .kpi-valor { color: var(--primary); } .kpi-primary .kpi-barra { background: var(--primary); }
+.kpi-dark .kpi-icono { background: #f1e9e9; color: var(--brown); } .kpi-dark .kpi-valor { color: var(--brown); } .kpi-dark .kpi-barra { background: var(--brown); }
+.kpi-info .kpi-icono { background: #e3f1f6; color: var(--info); } .kpi-info .kpi-valor { color: var(--info); } .kpi-info .kpi-barra { background: var(--info); }
+.kpi-success .kpi-icono { background: #e6f2ec; color: var(--success); } .kpi-success .kpi-valor { color: var(--success); } .kpi-success .kpi-barra { background: var(--success); }
+.kpi-warning .kpi-icono { background: #fbf0dc; color: var(--warning); } .kpi-warning .kpi-valor { color: var(--warning); } .kpi-warning .kpi-barra { background: var(--warning); }
+.kpi-danger .kpi-icono { background: #f8e6e3; color: var(--danger); } .kpi-danger .kpi-valor { color: var(--danger); } .kpi-danger .kpi-barra { background: var(--danger); }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 991px) { .dash-grid { grid-template-columns: 1fr; } }
+.dash-der .card + .card { margin-top: 18px; }
+.badge-total { background: #f8e7e6; color: var(--primary); padding: 0.3rem 0.7rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; }
+.barra-fila { display: grid; grid-template-columns: 190px minmax(0, 1fr) 70px; gap: 12px; align-items: center; margin-bottom: 12px; }
+.barra-nombre { font-size: 0.92rem; }
+.barra-pista { height: 14px; background: #f3ecec; border-radius: 8px; overflow: hidden; }
+.barra-valor { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 8px; }
+.barra-cifra { text-align: right; font-size: 0.95rem; }
+.usuarios-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.usuario-tile { border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+.usuario-tile .icono { color: var(--primary); }
+.usuario-tile.total { background: #f8e7e6; }
+.usuario-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }

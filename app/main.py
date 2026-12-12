@@ -24,7 +24,8 @@ def dashboard():
     if current_user.rol == "auditor":
         roles_usuarios = db.session.query(Usuario.rol, func.count(Usuario.id)).filter(Usuario.activo.is_(True)).group_by(Usuario.rol).order_by(Usuario.rol).all()
         total_usuarios = sum(c for _, c in roles_usuarios)
-    return render_template("dashboard.html", total_usuarios=total_usuarios, roles_usuarios=roles_usuarios, total_personas=total_personas, total_carpetas=total_carpetas,
+    maximo_centro = max([c for _, c in por_centro] or [1])
+    return render_template("dashboard.html", maximo_centro=maximo_centro, total_usuarios=total_usuarios, roles_usuarios=roles_usuarios, total_personas=total_personas, total_carpetas=total_carpetas,
         personas_multiples=personas_multiples, activos=activas, retirados=retiradas,
         prestamos_activos=prestamos_activos, prestamos_vencidos=prestamos_vencidos,
         por_centro=por_centro, ultimos_prestamos=ultimos_prestamos)
