@@ -575,3 +575,7 @@ body.modal-open { overflow: hidden; }
 .usuario-tile .icono { color: var(--primary); }
 .usuario-tile.total { background: #f8e7e6; }
 .usuario-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+/* Acceso: logo y títulos en la paleta */
+.login-logo { display: block; width: 96px; height: 96px; margin: 0 auto 10px; }
+.login-titulo { color: var(--primary); }
