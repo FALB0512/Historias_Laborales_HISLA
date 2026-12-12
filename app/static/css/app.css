@@ -538,3 +538,10 @@ body.modal-open { overflow: hidden; }
 .sidebar-nav .nav-link .icono { opacity: 0.9; }
 .sidebar-nav .nav-link:hover .icono, .sidebar-nav .nav-link.active .icono { opacity: 1; }
 .btn .icono { margin-right: 2px; }
+
+/* Espaciados y tamaños adicionales */
+.gap-3 { gap: 1rem; }
+.gap-4 { gap: 1.5rem; }
+.fs-3 { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.fs-4 { font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+.resumen-rol { min-width: 110px; }
