@@ -80,6 +80,10 @@
                                 >
                                     {{ 'Desactivar' if u.activo else 'Activar' }}
                                 </button>
+                                {% if current_user.rol == 'auditor' and u.id != current_user.id %}
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalEliminarUsuario"
+                                    data-action="{{ url_for('usuarios.eliminar', id=u.id) }}" data-texto="{{ u.nombre }} ({{ u.username }})">Eliminar</button>
+                                {% endif %}
 
                             </div>
 
@@ -204,4 +208,22 @@
 <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary">Guardar usuario</button></div>
 </form>
 {% endcall %}
+{% call modal('modalEliminarUsuario', 'Eliminar usuario') %}
+<form method="post" id="formEliminarUsuario">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="modal-body">
+<p class="mb-2">¿Confirma que desea eliminar definitivamente este usuario?</p>
+<p class="fw-semibold mb-2" id="eliminarUsuarioTexto"></p>
+<div class="alert alert-danger mb-0">Esta acción no se puede deshacer.</div>
+</div>
+<div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger">Eliminar definitivamente</button></div>
+</form>
+{% endcall %}
+<script>
+document.getElementById('modalEliminarUsuario').addEventListener('show.bs.modal', function (e) {
+    const b = e.relatedTarget;
+    document.getElementById('formEliminarUsuario').action = b.dataset.action;
+    document.getElementById('eliminarUsuarioTexto').textContent = b.dataset.texto;
+});
+</script>
 {% endblock %}
